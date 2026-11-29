@@ -9,7 +9,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 /**
- * One attribute per ability (47), grouped by mastery in the name: hunter_, fisherman_, farmer_, chef_, alchemist_,
+ * One attribute per ability (50), grouped by mastery in the name: hunter_, fisherman_, farmer_, chef_, alchemist_,
  * blacksmith_, enchanter_, mage_, rogue_, miner_, lumberjack_, tamer_, merchant_, explorer_. Base value 0.0: a skill mod or /attribute raises them.
  * Kinds: SWITCH (above 0 = on), AMOUNT (quantity/levels), PERCENT (0.01 to 1.0 = 1% to 100%), TIER CHANCE (see ChanceUtil.tier).
  */
@@ -18,21 +18,22 @@ public final class ModAttributes {
             DeferredRegister.create(ForgeRegistries.ATTRIBUTES, WaifingAttributesMod.MODID);
 
     // ---- Hunter
-    public static final RegistryObject<Attribute> HUNTER_LOOT_AMOUNT = reg("hunter_loot_amount", 5.0D);
+    public static final RegistryObject<Attribute> HUNTER_LOOT_AMOUNT = reg("hunter_loot_amount", 2.0D);
     public static final RegistryObject<Attribute> HUNTER_LOOT_QUALITY = reg("hunter_loot_quality", 3.0D);
-    public static final RegistryObject<Attribute> HUNTER_STEALTH = reg("hunter_stealth", 1.0D);
     public static final RegistryObject<Attribute> HUNTER_AMBUSH = reg("hunter_ambush", 4.0D);
     // ---- Fisherman
-    public static final RegistryObject<Attribute> FISHERMAN_CATCH_AMOUNT = reg("fisherman_catch_amount", 5.0D);
+    public static final RegistryObject<Attribute> FISHERMAN_CATCH_AMOUNT = reg("fisherman_catch_amount", 2.0D);
     public static final RegistryObject<Attribute> FISHERMAN_CATCH_QUALITY = reg("fisherman_catch_quality", 3.0D);
     // ---- Farmer
-    public static final RegistryObject<Attribute> FARMER_HARVEST_AMOUNT = reg("farmer_harvest_amount", 5.0D);
+    public static final RegistryObject<Attribute> FARMER_HARVEST_AMOUNT = reg("farmer_harvest_amount", 2.0D);
     public static final RegistryObject<Attribute> FARMER_BONEMEAL_KEEP = reg("farmer_bonemeal_keep", 1.0D);
     public static final RegistryObject<Attribute> FARMER_BREED_TWINS = reg("farmer_breed_twins", 1.0D);
     public static final RegistryObject<Attribute> FARMER_FEED_KEEP = reg("farmer_feed_keep", 1.0D);
     // ---- Chef
-    public static final RegistryObject<Attribute> CHEF_COOKING_QUALITY = reg("chef_cooking_quality", 3.0D);
+    public static final RegistryObject<Attribute> CHEF_COOKING_QUALITY = reg("chef_cooking_quality", 1.0D);
+    public static final RegistryObject<Attribute> CHEF_FOOD_AMOUNT = reg("chef_food_amount", 2.0D);
     public static final RegistryObject<Attribute> CHEF_IMBUE_FOOD = reg("chef_imbue_food", 1.0D);
+    public static final RegistryObject<Attribute> CHEF_KITCHEN_HELPER = reg("chef_kitchen_helper", 1.0D);
     // ---- Alchemist
     public static final RegistryObject<Attribute> ALCHEMIST_BREWING = reg("alchemist_brewing", 1.0D);
     public static final RegistryObject<Attribute> ALCHEMIST_POTION_UPGRADE = reg("alchemist_potion_upgrade", 10.0D);
@@ -63,15 +64,16 @@ public final class ModAttributes {
 
     // ---- Rogue
     public static final RegistryObject<Attribute> ROGUE_BACKSTAB = reg("rogue_backstab", 1.0D);
-    public static final RegistryObject<Attribute> ROGUE_NIGHTKIN = reg("rogue_nightkin", 2.0D);
+    public static final RegistryObject<Attribute> ROGUE_STEALTH = reg("rogue_stealth", 1.0D);
     public static final RegistryObject<Attribute> ROGUE_PICKPOCKET = reg("rogue_pickpocket", 1.0D);
     // ---- Miner
-    public static final RegistryObject<Attribute> MINER_ORE_AMOUNT = reg("miner_ore_amount", 5.0D);
+    public static final RegistryObject<Attribute> MINER_ORE_AMOUNT = reg("miner_ore_amount", 2.0D);
     // ---- Lumberjack
-    public static final RegistryObject<Attribute> LUMBERJACK_LOG_AMOUNT = reg("lumberjack_log_amount", 5.0D);
+    public static final RegistryObject<Attribute> LUMBERJACK_LOG_AMOUNT = reg("lumberjack_log_amount", 2.0D);
     public static final RegistryObject<Attribute> LUMBERJACK_SAPLING = reg("lumberjack_sapling", 1.0D);
     // ---- Tamer
     public static final RegistryObject<Attribute> TAMER_PET_DAMAGE = reg("tamer_pet_damage", 3.0D);
+    public static final RegistryObject<Attribute> TAMER_PET_HEALTH = reg("tamer_pet_health", 1.0D);
     // ---- Merchant
     public static final RegistryObject<Attribute> MERCHANT_HAGGLE = reg("merchant_haggle", 1.0D);
     public static final RegistryObject<Attribute> MERCHANT_XP = reg("merchant_xp", 1.0D);
@@ -79,6 +81,7 @@ public final class ModAttributes {
     public static final RegistryObject<Attribute> MERCHANT_VILLAGER_XP = reg("merchant_villager_xp", 1.0D);
     // ---- Explorer
     public static final RegistryObject<Attribute> EXPLORER_FALL = reg("explorer_fall", 1.0D);
+    public static final RegistryObject<Attribute> EXPLORER_FORAGE_QUALITY = reg("explorer_forage_quality", 3.0D);
 
     /** Upgrade levels of equipment and of potions with duration. alchemist_potion_upgrade and blacksmith_upgrade are capped at this value. */
     public static final int MAX_UPGRADE_LEVELS = 10;

@@ -134,7 +134,7 @@ public final class MoreCropsHandler {
             if (!z.done.add(key)) return;
 
             int extra = ChanceUtil.rolls(player.getAttributeValue(ModAttributes.FARMER_HARVEST_AMOUNT.get()),
-                    player.getRandom(), 5);
+                    player.getRandom(), 2);
             if (extra > 0) spawn(level, drop.getX(), drop.getY(), drop.getZ(), stack, extra);
             return;
         }

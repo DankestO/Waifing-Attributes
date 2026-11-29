@@ -1,178 +1,79 @@
 # Waifing Attributes
 
-Waifing Attributes adds 47 player attributes, I created it for my skill tree, I separated it into two mods in case someone wants to use my attributes for some reason.
-The mod is event-driven and lightweight. It does not run any per-tick logic, with one exception: a once-per-second daylight check for undead players (see `rogue_nightkin`). Every integration with other mods is optional.
+Forge 1.20.1 (47.4.28, Java 17). By Dankest0. Neutral, event-driven mod: it only adds **50 independent attributes**, each capped at the value where it stops making sense (see the table). No per-tick logic. Another mod (a skill tree) or `/attribute` grants them. With a value of 0 the feature is off and vanilla behaviour is untouched.
 
----
+## How to use
+Pick an item with the cursor and **right-click** another item in your inventory. Left click does nothing special. Not available in creative inventory.
 
-## How it works
+## Attribute kinds
+* **SWITCH**: any value > 0 turns it on; the attribute is capped at 1.0.
+* **AMOUNT**: the value is a quantity (extra rolls, extra levels, hits). 1.0 = +1, 2.0 = +2.
+* **PERCENT**: 0.01–1.0 = 1%–100% chance; the attribute is capped at 1.0.
+* **TIER CHANCE**: per step, steps below `ceil(a)` = 100%, step `ceil(a)` = fractional part, then ×0.5 per step (attribute 1.0 → 100/50/25%).
 
-Many abilities use one simple interaction: pick up an item with the cursor and **right-click** another item in your inventory. Examples:
+## Attributes (50)
+| Id | Kind | Effect |
+|---|---|---|
+| `hunter_loot_amount` | AMOUNT | Extra loot rolls of a mob (max 2.0 = x3) |
+| `hunter_loot_quality` | AMOUNT | +N quality levels on dropped food (Quality Food) |
+| `hunter_ambush` | AMOUNT | Surprise hit: extra damage on the first hit to a mob that has not noticed anyone (4.0 = +400%). One hit per encounter; adds up with backstab |
+| `fisherman_catch_amount` | AMOUNT | Extra copies of each fish (max 2.0 = x3). Fish mobs killed by hand use the best of the Hunter and Fisherman attributes |
+| `fisherman_catch_quality` | AMOUNT | +N levels above the quality the catch already has (with or without Stardew Fishing) |
+| `farmer_harvest_amount` | AMOUNT | Extra crops when harvesting (max 2.0 = x3) |
+| `farmer_bonemeal_keep` | PERCENT | Chance of NOT spending bone meal |
+| `farmer_breed_twins` | PERCENT | Chance of a second baby when breeding animals |
+| `farmer_feed_keep` | PERCENT | Chance of NOT spending the food when breeding animals |
+| `chef_cooking_quality` | SWITCH | The dish always gets the quality of its best ingredient (crafting grids and Kaleidoscope Cookery pot/stockpot). Plain ingredients give a plain dish |
+| `chef_food_amount` | AMOUNT | Extra servings of cooked food (max 2.0 = x3): furnaces, smokers and Kaleidoscope Cookery dishes |
+| `chef_kitchen_helper` | PERCENT | Aura: other players near the chef cook with that fraction of the chef's quality and food amount (best chef wins, no stacking) |
+| `chef_imbue_food` | PERCENT | Imbue one food: the eater gets that fraction of the original duration (0.01 = 1% ... 1.0 = 100%) |
+| `alchemist_brewing` | SWITCH | Brew potions by clicking an ingredient on a potion |
+| `alchemist_potion_upgrade` | TIER CHANCE | Upgrade potions with a catalyst (attribute capped at 10.0; 10 levels, or 1 without duration) |
+| `alchemist_potion_rebirth` | PERCENT | Rebirth of a maxed potion |
+| `alchemist_keep_catalyst` | PERCENT | Chance of NOT spending the catalyst (upgrade and Rebirth) |
+| `blacksmith_upgrade` | TIER CHANCE | Upgrade equipment with catalysts (attribute capped at 10.0; levels 1-10). Also repairs with REPAIR catalysts (config, none by default): same chance as the item's upgrade level, failing only spends the catalyst |
+| `blacksmith_rebirth` | PERCENT | Rebirth of fully upgraded equipment |
+| `blacksmith_keep_catalyst` | PERCENT | Chance of NOT spending the catalyst (upgrade and Rebirth) |
+| `blacksmith_imbue_weapon_duration` | PERCENT | Imbue a weapon: each hit applies that fraction of the original duration (0.01 = 1% ... 1.0 = 100%) |
+| `blacksmith_imbue_weapon_hits` | PERCENT | Imbue a weapon: hits it keeps (0.01 = 1 hit ... 1.0 = 100 hits). Any melee weapon (attack damage) can be imbued; a potion on a stack of arrows turns the whole stack into arrows with its effects |
+| `enchanter_book_rebirth` | PERCENT | Raise a book enchantment above its natural max |
+| `enchanter_apply_book` | SWITCH | Apply a book to equipment by click |
+| `enchanter_merge_books` | SWITCH | Merge book + book |
+| `enchanter_split_books` | SWITCH | Split a multi-enchantment book |
+| `enchanter_extract_book` | SWITCH | Normal book on an enchanted item: extracts one enchantment (not curses) into an enchanted book. Also copies books: a blank Book and Quill on a Written Book or a Book and Quill with text becomes a copy |
+| `enchanter_keep_book` | PERCENT | Chance of NOT spending the book (apply and merge) |
+| `enchanter_table_xp` | PERCENT | XP discount in the enchanting table |
+| `enchanter_table_lapis` | PERCENT | Lapis refund in the enchanting table |
+| `mage_scroll_merge` | SWITCH | Merge Iron's Spellbooks scrolls |
+| `mage_keep_scroll` | PERCENT | Chance of NOT spending the scroll (merge and Arcane Anvil) |
+| `mage_scroll_split` | SWITCH | Split a scroll with paper |
+| `mage_arcane_anvil` | SWITCH | Scroll on an item adds its spell |
+| `rogue_backstab` | AMOUNT | Extra damage when hitting from behind: melee, projectiles and spells (1.0 = +100%) |
+| `rogue_stealth` | PERCENT | Mobs notice you from a shorter distance (0.5 = half the distance) |
+| `rogue_pickpocket` | PERCENT | Chance of getting back what you paid when trading with a villager |
+| `miner_ore_amount` | AMOUNT | Extra rolls of ore drops (max 2.0 = x3, not with Silk Touch) |
+| `lumberjack_log_amount` | AMOUNT | Extra rolls of log drops (max 2.0 = x3) |
+| `lumberjack_sapling` | PERCENT | Chance of one extra sapling when breaking leaves |
+| `tamer_pet_damage` | AMOUNT | Extra damage of your pets (1.0 = +100%). Not Iron's summons (use irons_spellbooks:summon_damage) |
+| `tamer_pet_health` | PERCENT | Extra max health of your pets (1.0 = double). Not Iron's summons |
+| `merchant_haggle` | PERCENT | Villager discount (1.0 = the biggest vanilla reputation discount) |
+| `merchant_xp` | PERCENT | Extra experience for you on trades (1.0 = +100%) |
+| `merchant_restock` | PERCENT | Chance that a trade does not spend a use of the offer |
+| `merchant_villager_xp` | PERCENT | The villager gains extra trading experience (1.0 = +100%) |
+| `explorer_fall` | PERCENT | Less fall damage (1.0 = none) |
+| `explorer_forage_quality` | AMOUNT | Seeds from grass and ferns you break always have this quality (1 iron, 2 gold, 3 diamond; Quality Food), even with natural harvest quality disabled |
+| `blacksmith_gem_socket` | AMOUNT | Socket an Apotheosis gem into equipment even without sockets (up to N sockets, max 5.0). Only the Blacksmith sees the extra empty sockets (drawn by Apotheosis); one becomes real when a gem is socketed with right click |
+| `blacksmith_gem_quality` | PERCENT | Gems you socket give their attribute bonuses ×(1 + value), up to +100%. Stored per gem on the item; enchantment/potion/durability bonuses are not scaled |
 
-- An ingredient on a potion brews the potion.
-- A catalyst on a sword upgrades the sword.
-- An enchanted book on a pickaxe applies the enchantment.
+Custom recipes, copper repair and the JEI plugin were removed: recipes are handled by the skill tree.
 
-If you lack the attribute for that action, the click behaves as it does in vanilla. This interaction is not available in the creative inventory.
-
-## Attribute types
-
-| Type | Meaning |
-|---|---|
-| Switch | Any value above 0 enables the ability. Capped at 1.0. |
-| Percent | 0.01 to 1.0 means 1% to 100%. Capped at 1.0. |
-| Amount | A direct quantity: 1.0 = +1 (or +100% for damage bonuses). Capped at the listed maximum. |
-| Tier chance | Every level up to the attribute value succeeds at 100%. Each level above it halves the chance (configurable). Capped at 10.0. |
-
-All attribute IDs use the `waifingattributes:` namespace.
-
----
-
-## Hunter
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `hunter_loot_amount` | Amount | 5 | Extra loot rolls when killing a mob. |
-| `hunter_loot_quality` | Amount | 3 | Food dropped by mobs is raised by this many quality levels (Quality Food). |
-| `hunter_stealth` | Percent | 1.0 | Mobs detect you from a shorter distance (0.5 = half the distance). |
-| `hunter_ambush` | Amount | 4.0 | Bonus damage on the first hit against a mob that has not noticed anyone (4.0 = +400%). Applies once per encounter, so it does not stack in multiplayer. |
-
-## Fisherman
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `fisherman_catch_amount` | Amount | 5 | Extra copies of each catch. |
-| `fisherman_catch_quality` | Amount | 3 | Catches gain this many quality levels on top of their own (Quality Food, works with or without Stardew Fishing). |
-
-## Farmer
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `farmer_harvest_amount` | Amount | 5 | Extra crops when harvesting. |
-| `farmer_bonemeal_keep` | Percent | 1.0 | Chance not to consume bone meal. |
-| `farmer_breed_twins` | Percent | 1.0 | Chance of a second baby when breeding animals. |
-| `farmer_feed_keep` | Percent | 1.0 | Chance not to consume the food used for breeding. |
-
-## Chef
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `chef_cooking_quality` | Amount | 3 | Food cooked over fire gains this many quality levels (Quality Food). |
-| `chef_imbue_food` | Percent | 1.0 | A potion on a food item stores its effects in one piece of food. The eater receives that fraction of the original duration. |
-
-## Alchemist
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `alchemist_brewing` | Switch | 1.0 | Brew potions by right-clicking an ingredient onto a potion. Uses every brewing recipe registered in the game. |
-| `alchemist_potion_upgrade` | Tier chance | 10.0 | Upgrade potions with a catalyst (lapis lazuli by default). Potions with a duration have 10 levels of extra duration. Instant potions have 1 level of extra potency. |
-| `alchemist_potion_rebirth` | Percent | 1.0 | A fully upgraded potion gains +1 potency and starts a new upgrade cycle (gold ingot by default). |
-| `alchemist_keep_catalyst` | Percent | 1.0 | Chance not to consume the catalyst on upgrades and Rebirths. |
-
-## Blacksmith
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `blacksmith_upgrade` | Tier chance | 10.0 | Upgrade weapons, tools and armor up to level 10 with configurable catalysts. Defaults: iron ingot for attack damage and armor, copper ingot for extra durability. Also unlocks **repair** with repair catalysts (experience bottle by default, 5% per use), using the success chance of the item's upgrade level. |
-| `blacksmith_rebirth` | Percent | 1.0 | A level 10 item resets its upgrade levels and keeps every bonus (diamond by default). |
-| `blacksmith_keep_catalyst` | Percent | 1.0 | Chance not to consume the catalyst on upgrades and Rebirths. |
-| `blacksmith_gem_socket` | Amount | 5 | Socket Apotheosis gems into equipment even if it has no sockets, up to this many sockets in total. Only you see the extra empty sockets. A socket becomes real once a gem is placed in it. |
-| `blacksmith_gem_quality` | Percent | 1.0 | The attribute bonuses of the gems you socket are multiplied by 1 + value (up to +100%). The value is stored on the item, not on the gem. |
-| `blacksmith_imbue_weapon_hits` | Percent | 1.0 | A potion on a melee weapon stores its effects for a number of hits (0.01 = 1 hit, 1.0 = 100 hits). Any item that deals melee damage qualifies. Also unlocks **imbued arrows**: a potion turns a whole stack of arrows into arrows that carry its full potency. |
-| `blacksmith_imbue_weapon_duration` | Percent | 1.0 | Duration applied by each imbued hit or arrow, as a fraction of the potion's duration. |
-
-## Enchanter
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `enchanter_apply_book` | Switch | 1.0 | Apply an enchanted book directly to an item by right-clicking. |
-| `enchanter_merge_books` | Switch | 1.0 | Merge two enchanted books. |
-| `enchanter_split_books` | Switch | 1.0 | Split a book with several enchantments into separate books. |
-| `enchanter_extract_book` | Switch | 1.0 | A normal book on an enchanted item extracts one enchantment into a book (curses cannot be extracted). A blank Book and Quill on a written book makes a copy of it, signed or unsigned. |
-| `enchanter_book_rebirth` | Percent | 1.0 | Raise a book's enchantment above its natural maximum (diamond by default). A failed attempt may turn the book into a random curse. |
-| `enchanter_keep_book` | Percent | 1.0 | Chance not to consume the book when applying or merging. |
-| `enchanter_table_xp` | Percent | 1.0 | Experience level discount at the enchanting table. |
-| `enchanter_table_lapis` | Percent | 1.0 | Lapis lazuli refund at the enchanting table. |
-
-The anvil keeps enchantment levels that are above their maximum, so books raised with Rebirth also work there.
-
-## Mage (Iron's Spells 'n Spellbooks)
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `mage_scroll_merge` | Switch | 1.0 | Merge two scrolls of the same spell into a higher level scroll. |
-| `mage_scroll_split` | Switch | 1.0 | Split a scroll into lower level scrolls using paper. |
-| `mage_arcane_anvil` | Switch | 1.0 | Put a scroll's spell into an item without using the Arcane Anvil. |
-| `mage_keep_scroll` | Percent | 1.0 | Chance not to consume the scroll when merging or imbuing. |
-
-## Rogue
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `rogue_backstab` | Amount | 1.0 | Bonus damage when hitting from behind (1.0 = +100%). Works with melee, projectiles and spells, and stacks with `hunter_ambush`. |
-| `rogue_nightkin` | Amount | 2.0 | **1.0:** undead mobs ignore you unless you attack them (bosses and summons excluded). **2.0:** you count as undead in vanilla and in Consecration. Nearby undead fight for you, but sunlight burns you without a helmet and weakens you. |
-| `rogue_pickpocket` | Percent | 1.0 | Chance to get your payment back when trading with a villager. |
-
-## Miner
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `miner_ore_amount` | Amount | 5 | Extra drop rolls when mining ores (not with Silk Touch). |
-
-## Lumberjack
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `lumberjack_log_amount` | Amount | 5 | Extra drop rolls when cutting logs. |
-| `lumberjack_sapling` | Percent | 1.0 | Chance of an extra sapling when breaking leaves. |
-
-## Tamer
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `tamer_pet_damage` | Amount | 3.0 | Bonus damage dealt by your tamed pets (1.0 = +100%). Spell summons are not affected. |
-
-## Merchant
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `merchant_haggle` | Percent | 1.0 | Discount when trading with villagers (1.0 = the largest vanilla reputation discount). |
-| `merchant_xp` | Percent | 1.0 | Extra experience for you on each trade (1.0 = +100%). |
-| `merchant_restock` | Percent | 1.0 | Chance that a trade does not use up a use of the offer. |
-| `merchant_villager_xp` | Percent | 1.0 | The villager gains extra trading experience and levels up faster (1.0 = +100%). |
-
-## Explorer
-
-| Attribute | Type | Max | Effect |
-|---|---|---|---|
-| `explorer_fall` | Percent | 1.0 | Reduces fall damage (1.0 = no fall damage). |
-
----
-
-## Tooltips
-
-Upgraded items show their level next to their name (for example `Diamond Sword +4`), followed by one star per Rebirth. Catalysts list what they do for each profession. With Obscure Tooltips installed, the frame of an upgraded item matches its level: copper, iron, gold, diamond, and netherite after a Rebirth.
+## Config
+* **SERVER** `serverconfig/waifingattributes-server.toml` (per world, synced to clients). Copy to `defaultconfigs/` for new worlds.
+* **CLIENT** `config/waifingattributes-client.toml`: upgrade tooltips and catalyst hints.
+* The old COMMON file is no longer used.
 
 ## Optional integrations
+Tinkers' Construct, Apotheosis, Kaleidoscope Cookery, Quality Food, Iron's Spellbooks, Stardew Fishing, Obscure Tooltips (labels, and frames by upgrade level under `assets/waifingattributes/tooltips`: copper 1-3, iron 4-6, gold 7-9, diamond 10, netherite with Rebirth; priority 15-16, so a rarity pack at 20 such as the Apotheosis one wins). None is required to build or run.
 
-All of the following are optional. None is needed to run the mod.
-
-- **Apotheosis:** gem sockets and gem quality.
-- **Iron's Spells 'n Spellbooks:** Mage attributes.
-- **Tinkers' Construct:** upgrades and extra durability on Tinkers tools.
-- **Quality Food:** quality bonuses for food.
-- **Kaleidoscope Cookery:** quality bonuses for its food.
-- **Stardew Fishing:** quality bonuses for its catches.
-- **Consecration:** undead behaviour for `rogue_nightkin` 2.0.
-- **Obscure Tooltips:** frames for upgraded items.
-
-## Configuration
-
-Server configuration in `serverconfig/waifingattributes-server.toml`, synced to clients:
-
-- Catalysts and their bonuses.
-- Upgrade chances.
-- Rebirth costs.
-- Item lists for each feature.
-
-Client configuration in `config/waifingattributes-client.toml`: tooltip options.
+## License
+Copyright (C) 2026 Dankest0. Licensed under the GNU GPL v3 or later. See LICENSE.

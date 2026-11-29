@@ -34,18 +34,11 @@ public final class WaifingConfig {
     public static final ForgeConfigSpec.BooleanValue LOOT_USE_LOOT_TABLE;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LOOT_ENTITY_BLACKLIST;
 
-    // ---- rogue (nightkin 2.0)
-    public static final ForgeConfigSpec.BooleanValue NIGHTKIN_SUN_BURN;
-    public static final ForgeConfigSpec.IntValue NIGHTKIN_SUN_WEAKNESS;
-    public static final ForgeConfigSpec.IntValue NIGHTKIN_ALLY_RADIUS;
-    public static final ForgeConfigSpec.IntValue NIGHTKIN_ALLY_MAX;
-    public static final ForgeConfigSpec.IntValue NIGHTKIN_ALLY_COOLDOWN;
-    public static final ForgeConfigSpec.BooleanValue NIGHTKIN_NO_HEAL_VULNERABLE;
-    public static final ForgeConfigSpec.IntValue NIGHTKIN_FIRE_VULNERABLE;
-
     // ---- miner / lumberjack
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MINER_BLOCKS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LUMBER_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXPLORER_FORAGE_BLOCKS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXPLORER_FORAGE_ITEMS;
 
     // ---- fisherman
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FISH_ITEMS;
@@ -54,6 +47,7 @@ public final class WaifingConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CROPS_ITEMS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CROPS_BLOCK_BLACKLIST;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> GASTRO_CRAFTED_FOODS;
+    public static final ForgeConfigSpec.DoubleValue CHEF_HELPER_RADIUS;
 
     // ---- alchemist
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> POTION_CATALYSTS;
@@ -154,13 +148,21 @@ public final class WaifingConfig {
         b.pop();
 
         b.comment("CHEF. Attributes:",
-                        "  chef_cooking_quality AMOUNT: Quality Food levels for food you COOK WITH FIRE: when you take it out of a furnace, smoker or blast furnace, or",
-                        "                       interact with a finished dish of Kaleidoscope Cookery's pot, stockpot, steamer or shawarma spit. Never when crafting or cutting.",
+                        "  chef_cooking_quality SWITCH: the dish always gets the quality of its BEST ingredient (Quality Food averages and rolls instead).",
+                        "                       Crafting grids Quality Food supports, and Kaleidoscope Cookery's pot and stockpot (applied when you take the dish out).",
+                        "                       Never above the best ingredient: plain ingredients give a plain dish.",
+                        "  chef_food_amount     AMOUNT (max 2.0): extra servings (1.0 = x2, 2.0 = x3) of food you take out of a furnace or smoker, out of",
+                        "                       Kaleidoscope Cookery's pot, stockpot, steamer or shawarma spit, or craft from the craftedFoods list below.",
+                        "  chef_kitchen_helper  PERCENT: aura of the chef. Other players nearby cook with that fraction of the chef's attributes:",
+                        "                       food amount x fraction, and that fraction of the quality gap to the best ingredient (rounded down).",
+                        "                       Best chef wins, auras do not add up.",
                         "  chef_imbue_food      PERCENT: potion on ONE food item of a stack (1:1); the eater gets that fraction of the duration (0.01 = 1% ... 1.0 = 100%).")
                 .push("chef");
-        GASTRO_CRAFTED_FOODS = b.comment("Foods that are FINISHED the moment they are crafted (sushi...): they get the same cooking quality when you take them from the crafting grid.",
-                        "Items or #tags. Empty by default: only list ready-to-eat foods, so multi-step dishes cannot climb by crafting.")
+        GASTRO_CRAFTED_FOODS = b.comment("Foods that get chef_food_amount when CRAFTED (sushi, sandwiches...). Items or #tags. Empty by default:",
+                        "only list final dishes that cannot be crafted back into their ingredients (9 dried kelp <-> 1 block would duplicate forever).")
                 .defineListAllowEmpty("craftedFoods", List.of(), o -> o instanceof String);
+        CHEF_HELPER_RADIUS = b.comment("chef_kitchen_helper: blocks around the chef where other players count as kitchen helpers. 0 = disabled.")
+                .defineInRange("helperRadius", 8.0D, 0.0D, 64.0D);
         b.pop();
 
         b.comment("ALCHEMIST. Attributes:",
@@ -301,38 +303,28 @@ public final class WaifingConfig {
         b.pop();
         b.pop(); // mage
 
-        b.comment("ROGUE. rogue_nightkin (AMOUNT, max 2.0): 1.0 = undead mobs ignore you (bosses and Iron's summons excluded; one you hurt can target you).",
-                        "2.0 = you ARE undead (vanilla and Consecration treat you as one), undead help you, and the sun hurts you.")
-                .push("rogue");
-        NIGHTKIN_SUN_BURN = b.comment("Nightkin 2.0 in daylight (open sky, no rain): set on fire unless wearing a helmet. The helmet wears down through the normal",
-                        "durability path, so mods that stop durability loss (e.g. Iron's RPG Tweaks) also protect it.")
-                .define("sunBurn", true);
-        NIGHTKIN_SUN_WEAKNESS = b.comment("Weakness level applied in daylight, helmet or not. 0 = none.")
-                .defineInRange("sunWeakness", 1, 0, 5);
-        NIGHTKIN_ALLY_RADIUS = b.comment("Nightkin 2.0: when you hit a player or a non-undead monster, or one of them hits you, idle undead within this radius attack it.")
-                .defineInRange("allyRadius", 16, 0, 64);
-        NIGHTKIN_ALLY_MAX = b.comment("Most undead that join in each time.")
-                .defineInRange("allyMax", 8, 0, 64);
-        NIGHTKIN_ALLY_COOLDOWN = b.comment("Ticks between calls for help of the same player (20 = 1 second).")
-                .defineInRange("allyCooldownTicks", 40, 0, 1200);
-        NIGHTKIN_NO_HEAL_VULNERABLE = b.comment("Nightkin 2.0: no healing at all (food, potions, spells, Consecration) while burning or vulnerable.",
-                        "With Consecration installed, vulnerable = its fire/holy vulnerability (fireVulnerableDuration / holyVulnerableDuration).")
-                .define("noHealWhileVulnerable", true);
-        NIGHTKIN_FIRE_VULNERABLE = b.comment("Without Consecration: seconds without healing after taking fire damage.")
-                .defineInRange("fireVulnerableSeconds", 10, 0, 120);
-        b.pop();
-
-        b.comment("MINER. miner_ore_amount (AMOUNT, max 5): extra rolls of the drops of the ores you break with the right tool. Not with Silk Touch.")
+        b.comment("MINER. miner_ore_amount (AMOUNT, max 2): extra rolls of the drops of the ores you break with the right tool. Not with Silk Touch.")
                 .push("miner");
         MINER_BLOCKS = b.comment("Blocks or #tags that count as ores.")
                 .defineListAllowEmpty("oreBlocks", List.of("#forge:ores"), o -> o instanceof String);
         b.pop();
 
-        b.comment("LUMBERJACK. lumberjack_log_amount (AMOUNT, max 5): extra rolls of the drops of logs.",
+        b.comment("LUMBERJACK. lumberjack_log_amount (AMOUNT, max 2): extra rolls of the drops of logs.",
                         "lumberjack_sapling (PERCENT): chance of one extra sapling when you break leaves.")
                 .push("lumberjack");
         LUMBER_BLOCKS = b.comment("Blocks or #tags that count as logs.")
                 .defineListAllowEmpty("logBlocks", List.of("#minecraft:logs"), o -> o instanceof String);
+        b.pop();
+
+        b.comment("EXPLORER. explorer_fall (PERCENT): less fall damage, 1.0 = none.",
+                        "explorer_forage_quality (AMOUNT, max 3, Quality Food): seeds you get by breaking the blocks below ALWAYS have that quality",
+                        "(1 = iron, 2 = gold, 3 = diamond), even with Quality Food's max_natural_harvest_quality = NONE. Only when you break them yourself.")
+                .push("explorer");
+        EXPLORER_FORAGE_BLOCKS = b.comment("Blocks or #tags that count as wild plants to forage.")
+                .defineListAllowEmpty("forageBlocks", List.of("minecraft:grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern"),
+                        o -> o instanceof String);
+        EXPLORER_FORAGE_ITEMS = b.comment("Items or #tags that get the quality (what those blocks drop). Seeds by default.")
+                .defineListAllowEmpty("forageItems", List.of("#forge:seeds"), o -> o instanceof String);
         b.pop();
 
         SPEC = b.build();
@@ -344,6 +336,7 @@ public final class WaifingConfig {
     private static List<CatalystDef> equipCatalysts = List.of();
     private static List<ItemMatcher> cropItems = List.of();
     private static List<ItemMatcher> craftedFoods = List.of();
+    private static List<ItemMatcher> forageItems = List.of();
     private static List<ItemMatcher> forceMelee = List.of();
     private static List<ItemMatcher> forceRanged = List.of();
     private static List<ItemMatcher> forceArmor = List.of();
@@ -372,6 +365,7 @@ public final class WaifingConfig {
         equipCatalysts = parseEquipCatalysts(EQUIP_CATALYSTS.get());
         cropItems = parseMatchers(CROPS_ITEMS.get());
         craftedFoods = parseMatchers(GASTRO_CRAFTED_FOODS.get());
+        forageItems = parseMatchers(EXPLORER_FORAGE_ITEMS.get());
         forceMelee = parseMatchers(EQUIP_MELEE_ITEMS.get());
         forceRanged = parseMatchers(EQUIP_RANGED_ITEMS.get());
         forceArmor = parseMatchers(EQUIP_ARMOR_ITEMS.get());
@@ -469,6 +463,7 @@ public final class WaifingConfig {
     public static boolean isPotionCatalyst(ItemStack stack) { ensure(); return matchesAny(potionCatalysts, stack); }
     public static boolean isHarvestItem(ItemStack stack) { ensure(); return matchesAny(cropItems, stack); }
     public static boolean isCraftedFood(ItemStack stack) { ensure(); return matchesAny(craftedFoods, stack); }
+    public static boolean isForageItem(ItemStack stack) { ensure(); return matchesAny(forageItems, stack); }
     public static List<ItemMatcher> forceMelee() { ensure(); return forceMelee; }
     public static List<ItemMatcher> forceRanged() { ensure(); return forceRanged; }
     public static List<ItemMatcher> forceArmor() { ensure(); return forceArmor; }

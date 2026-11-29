@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "waifingattributes.refmap.json",
   "plugin": "com.waifing.waifingattributes.mixin.WaifingMixinPlugin",
-  "mixins": [ "ItemStackMixin", "PlayerMixin", "tconstruct.ToolStackMixin", "quality_food.UtilsMixin" ],
+  "mixins": [ "ItemStackMixin", "FurnaceResultSlotMixin", "tconstruct.ToolStackMixin", "quality_food.QualityUtilsMixin",
+              "kaleidoscope.PotMixin", "kaleidoscope.StockpotMixin", "kaleidoscope.SteamerMixin", "kaleidoscope.ShawarmaSpitMixin" ],
   "injectors": { "defaultRequire": 1 }
 }

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,11 +28,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * hunter: al matar un mob, tiradas de botin adicionales.
- * 1.0 = 1 tirada extra garantizada (equivale a matar 2 mobs); 0.5 = 50% de 1 tirada extra.
+ * 1.0 = 1 tirada extra garantizada (equivale a matar 2 mobs); 0.5 = 50% de 1 tirada extra. Max 2.0 (x3).
+ * Fish mobs (cod, salmon, pufferfish, tropical fish and modded AbstractFish) killed by hand use the BEST of the Hunter and the
+ * Fisherman attributes (amount and quality), so a fisherman with a sword gets the same as with a rod.
  */
 @Mod.EventBusSubscriber(modid = WaifingAttributesMod.MODID)
 public final class MoreLootHandler {
@@ -48,8 +50,10 @@ public final class MoreLootHandler {
         ResourceLocation typeId = ForgeRegistries.ENTITY_TYPES.getKey(victim.getType());
         if (typeId != null && WaifingConfig.isEntityBlacklisted(typeId)) return;
 
+        boolean fish = victim instanceof AbstractFish;
         double value = killer.getAttributeValue(ModAttributes.HUNTER_LOOT_AMOUNT.get());
-        int rolls = ChanceUtil.rolls(value, killer.getRandom(), 5);
+        if (fish) value = Math.max(value, killer.getAttributeValue(ModAttributes.FISHERMAN_CATCH_AMOUNT.get()));
+        int rolls = ChanceUtil.rolls(value, killer.getRandom(), 2);
         if (rolls > 0) {
             try {
                 if (WaifingConfig.LOOT_USE_LOOT_TABLE.get()) {
@@ -64,8 +68,10 @@ public final class MoreLootHandler {
 
         // Quality Food assigns its quality AFTER this handler (it runs last), so the drops are only marked here and
         // their quality is raised when they enter the world (see onItemJoin).
-        if (ChanceUtil.levels(killer.getAttributeValue(ModAttributes.HUNTER_LOOT_QUALITY.get())) > 0 && QualityBoost.present()) {
-            String mark = QUALITY_MARK + killer.getUUID();
+        int levels = ChanceUtil.levels(killer.getAttributeValue(ModAttributes.HUNTER_LOOT_QUALITY.get()));
+        if (fish) levels = Math.max(levels, ChanceUtil.levels(killer.getAttributeValue(ModAttributes.FISHERMAN_CATCH_QUALITY.get())));
+        if (levels > 0 && QualityBoost.present()) {
+            String mark = QUALITY_MARK + levels;
             for (ItemEntity ie : event.getDrops()) ie.addTag(mark);
         }
     }
@@ -79,16 +85,13 @@ public final class MoreLootHandler {
         for (String t : drop.getTags()) if (t.startsWith(QUALITY_MARK)) { mark = t; break; }
         if (mark == null) return;
         drop.removeTag(mark);
-        UUID id;
+        int levels;
         try {
-            id = UUID.fromString(mark.substring(QUALITY_MARK.length()));
-        } catch (IllegalArgumentException e) {
-            return;
+            levels = Integer.parseInt(mark.substring(QUALITY_MARK.length()));
+        } catch (NumberFormatException e) {
+            return; // a mark of an older version (it held the killer's UUID)
         }
-        ServerPlayer killer = level.getServer().getPlayerList().getPlayer(id);
-        if (killer == null) return;
-
-        QualityBoost.raiseBy(drop.getItem(), ChanceUtil.levels(killer.getAttributeValue(ModAttributes.HUNTER_LOOT_QUALITY.get())));
+        QualityBoost.raiseBy(drop.getItem(), levels);
     }
 
     private static void rollLootTable(LivingDropsEvent event, LivingEntity victim, ServerLevel level,

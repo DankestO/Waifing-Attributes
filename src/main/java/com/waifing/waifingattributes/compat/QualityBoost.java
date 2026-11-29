@@ -70,5 +70,12 @@ public final class QualityBoost {
         raise(stack, Math.min(3, cur + levels));
     }
 
+    /** Raises {@code stack} to {@code toLevel} (0..3) if it is below it; never lowers it. */
+    public static void raiseTo(ItemStack stack, int toLevel) {
+        if (toLevel <= 0 || stack.isEmpty() || !present() || !init()) return;
+        if (level(stack) >= Math.min(3, toLevel)) return;
+        raise(stack, Math.min(3, toLevel));
+    }
+
     private QualityBoost() {}
 }

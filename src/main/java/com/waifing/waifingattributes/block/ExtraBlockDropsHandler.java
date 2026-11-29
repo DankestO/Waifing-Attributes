@@ -32,8 +32,8 @@ import java.util.Set;
 
 /**
  * Extra block drops when a player breaks a block with the right tool (no ticks: one event per broken block).
- *  miner_ore_amount      (AMOUNT, max 5): extra rolls of the ore's own drops (fortune applies). Not with Silk Touch (no ore duplication).
- *  lumberjack_log_amount (AMOUNT, max 5): extra rolls of the log's drops.
+ *  miner_ore_amount      (AMOUNT, max 2): extra rolls of the ore's own drops (fortune applies). Not with Silk Touch (no ore duplication).
+ *  lumberjack_log_amount (AMOUNT, max 2): extra rolls of the log's drops.
  *  lumberjack_sapling    (PERCENT): chance of one extra sapling when breaking leaves (the sapling the leaves themselves drop).
  * Each extra roll asks the block's loot table again, so modded ores and logs drop what they really drop.
  */
@@ -64,7 +64,7 @@ public final class ExtraBlockDropsHandler {
         } else {
             return;
         }
-        int rolls = ChanceUtil.rolls(attr, p.getRandom(), 5);
+        int rolls = ChanceUtil.rolls(attr, p.getRandom(), 2);
         if (rolls <= 0) return;
         BlockEntity be = level.getBlockEntity(pos);
         for (int i = 0; i < rolls; i++) {
@@ -87,8 +87,15 @@ public final class ExtraBlockDropsHandler {
     // ------------------------------------------------------------------ block lists (ids or #tags), parsed once per config change
     private record Matcher(Set<ResourceLocation> ids, List<TagKey<Block>> tags) {}
 
-    private static List<? extends String> oreRaw, logRaw;
-    private static Matcher ores, logs;
+    private static List<? extends String> oreRaw, logRaw, forageRaw;
+    private static Matcher ores, logs, forage;
+
+    /** explorer_forage_quality: blocks whose seeds an explorer gathers with quality (config explorer.forageBlocks). */
+    public static boolean isForageBlock(BlockState state) {
+        List<? extends String> raw = WaifingConfig.EXPLORER_FORAGE_BLOCKS.get();
+        if (raw != forageRaw) { forage = parse(raw); forageRaw = raw; }
+        return matches(state, forage);
+    }
 
     private static Matcher ores() {
         List<? extends String> raw = WaifingConfig.MINER_BLOCKS.get();

@@ -21,6 +21,7 @@ public final class WaifingMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.contains(".tconstruct.")) return modLoaded("tconstruct");
         if (mixinClassName.contains(".quality_food.")) return modLoaded("quality_food");
+        if (mixinClassName.contains(".kaleidoscope.")) return modLoaded("kaleidoscope_cookery") && modLoaded("quality_food");
         return true;
     }
 

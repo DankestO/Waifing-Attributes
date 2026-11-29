@@ -48,7 +48,7 @@ public final class FishermanHandler {
             if (levels > 0) for (ItemStack s : fish) QualityBoost.raiseBy(s, levels);
         }
 
-        int rolls = ChanceUtil.rolls(amount, p.getRandom(), 5);
+        int rolls = ChanceUtil.rolls(amount, p.getRandom(), 2);
         for (int i = 0; i < rolls; i++) for (ItemStack s : fish) drops.add(s.copy());
     }
 

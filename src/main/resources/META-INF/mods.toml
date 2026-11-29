@@ -6,6 +6,7 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
+logoFile="logo.png"
 authors="${mod_authors}"
 description='''${mod_description}'''
 
@@ -69,14 +70,6 @@ side="BOTH"
 # Optional dependency: Mage scroll merging, splitting and Arcane Anvil, and summons excluded from some effects.
 [[dependencies.${mod_id}]]
 modId="irons_spellbooks"
-mandatory=false
-versionRange="[0,)"
-ordering="AFTER"
-side="BOTH"
-
-# Optional dependency: rogue_nightkin 2.0 players are treated as undead by it (regeneration, holy weakness).
-[[dependencies.${mod_id}]]
-modId="consecration"
 mandatory=false
 versionRange="[0,)"
 ordering="AFTER"
